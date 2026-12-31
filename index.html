@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JOYERÍA VILLAGOLD</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='16,10 48,10 60,26 32,56 4,26' fill='%23eab308' stroke='%23fef08a' stroke-width='3'/%3E%3Cpolyline points='4,26 60,26 32,56 16,10 32,26 48,10' fill='none' stroke='%230f172a' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:system-ui,sans-serif; background:#0f172a; color:#f8fafc; min-height:100vh; }
+    .box { max-width:920px; margin:24px auto; padding:0 16px 52px; }
+    .card { background:#1e293b; border:1px solid #334155; border-radius:14px; padding:22px; margin-bottom:16px; }
+    .center { text-align:center; }
+    h1,h2,h3 { color:#eab308; margin:0 0 8px; }
+    label { display:block; font-size:13px; color:#94a3b8; margin-bottom:5px; }
+    input,select { width:100%; padding:11px; border-radius:9px; border:1px solid #334155; background:#0b1220; color:#f8fafc; font-size:15px; }
+    button { padding:11px 16px; border-radius:9px; border:0; font-weight:700; cursor:pointer; }
+    .gold { background:#eab308; color:#0f172a; width:100%; margin-top:12px; }
+    .ok { background:#22c55e; color:#052e16; }
+    .blue { background:#38bdf8; color:#0f172a; }
+    .red { background:#ef4444; color:#fff; }
+    .ghost { background:transparent; color:#f8fafc; border:1px solid #334155; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
+    .pairs-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; margin-top:12px; }
+    .pair-box { background:#0b1220; border:1px solid #334155; border-radius:12px; padding:14px; }
+    .pair-title { font-weight:700; font-size:15px; margin-bottom:8px; color:#f8fafc; }
+    .pair-pts { font-size:26px; font-weight:800; color:#eab308; margin-bottom:10px; }
+    .pair-actions { display:flex; gap:8px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+    .err { color:#fca5a5; margin-top:8px; font-size:13px; }
+    .muted { color:#94a3b8; font-size:13px; }
+    .hide { display:none; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th,td { text-align:left; padding:8px 10px; border-bottom:1px solid #334155; white-space:nowrap; }
+    th { color:#94a3b8; font-size:12px; text-transform:uppercase; }
+    .num { text-align:right; font-variant-numeric:tabular-nums; }
+    .diamond-hero { display:flex; justify-content:center; margin-bottom:10px; }
+    .podium-gold {
+      background:linear-gradient(135deg, rgba(234,179,8,0.22), rgba(15,23,42,0.9));
+      border:2px solid #eab308;
+      border-radius:16px;
+      padding:28px 20px;
+      margin-bottom:16px;
+    }
+    .medal { font-size:52px; line-height:1; margin-bottom:8px; }
+    .winner-name { font-size:34px; font-weight:900; color:#facc15; letter-spacing:0.5px; margin:4px 0; }
+    .winner-meta { font-size:13px; color:#fde68a; }
+    .runners-list { list-style:none; padding:0; margin:10px auto 0; max-width:540px; text-align:left; }
+    .runners-list li {
+      font-size:12.5px;
+      color:#cbd5e1;
+      padding:7px 10px;
+      border-bottom:1px solid #334155;
+      line-height:1.4;
+    }
+    .runners-list li:last-child { border-bottom:0; }
+  </style>
+</head>
+<body>
+<div class="box">
+  <div id="v-login" class="card center">
+    <div class="diamond-hero">
+      <svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" viewBox="0 0 64 64" aria-label="Diamante">
+        <polygon points="16,10 48,10 60,26 32,56 4,26" fill="#eab308" stroke="#fef08a" stroke-width="3" />
+        <polyline points="4,26 60,26 32,56 16,10 32,26 48,10" fill="none" stroke="#0f172a" stroke-width="2.5" />
+      </svg>
+    </div>
+    <h1>JOYERÍA VILLAGOLD</h1>
+    <div style="color:#94a3b8;margin-bottom:16px;">Sistema creado por Poeta</div>
+    <div style="max-width:320px;margin:0 auto;">
+      <input id="pass" type="password" placeholder="Ingrese contraseña" onkeydown="if(event.key==='Enter')entrar()" />
+      <button class="gold" onclick="entrar()">Entrar</button>
+      <div id="err" class="err"></div>
+    </div>
+  </div>
+
+  <div id="v-setup" class="card hide">
+    <div class="row">
+      <h2>Registro de 5 jugadores</h2>
+      <button class="red" onclick="reiniciar()">Reiniciar</button>
+    </div>
+    <div style="max-width:220px;margin:12px 0;">
+      <label>Meta</label>
+      <select id="meta"><option value="200">200</option><option value="100">100</option></select>
+    </div>
+    <div id="jugadores" class="grid"></div>
+    <button class="ok" style="margin-top:16px;" onclick="comenzar()">Comenzar</button>
+  </div>
+
+  <div id="v-game" class="hide">
+    <div class="card">
+      <div class="row">
+        <h2 id="ronda">Ronda 1 de 5</h2>
+        <div class="row" style="gap:8px;">
+          <button class="ghost" onclick="deshacer()">Deshacer última mano</button>
+          <button class="red" onclick="reiniciar()">Reiniciar</button>
+        </div>
+      </div>
+      <div id="bye" class="muted" style="margin-bottom:10px;"></div>
+      <div id="mesa" style="font-weight:700;margin-bottom:6px;"></div>
+
+      <div class="pairs-grid">
+        <div class="pair-box">
+          <div id="label-A" class="pair-title">Pareja A</div>
+          <div id="pts-A" class="pair-pts">0 pts</div>
+          <div class="pair-actions">
+            <input id="inp-A" type="number" min="1" placeholder="Tantos A" onkeydown="if(event.key==='Enter')anotar('A')" />
+            <button id="btn-A" class="blue" onclick="anotar('A')">Anotar</button>
+          </div>
+        </div>
+        <div class="pair-box">
+          <div id="label-B" class="pair-title">Pareja B</div>
+          <div id="pts-B" class="pair-pts">0 pts</div>
+          <div class="pair-actions">
+            <input id="inp-B" type="number" min="1" placeholder="Tantos B" onkeydown="if(event.key==='Enter')anotar('B')" />
+            <button id="btn-B" class="blue" onclick="anotar('B')">Anotar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px;">
+        <span id="estado" class="muted"></span>
+        <button id="btn-sig" class="gold hide" style="width:auto;margin:0;" onclick="siguiente()">Siguiente ronda</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Anotador e historial por mano</h3>
+      <div id="historial" class="table-wrap muted">Sin manos anotadas todavía.</div>
+    </div>
+
+    <div class="card">
+      <h3>Ranking</h3>
+      <div id="ranking" class="table-wrap"></div>
+    </div>
+  </div>
+
+  <div id="v-final" class="card center hide">
+    <div class="podium-gold">
+      <div class="medal">🥇</div>
+      <div class="muted" style="color:#fde68a;letter-spacing:1px;">CAMPEÓN · 1.ER LUGAR</div>
+      <div id="ganador" class="winner-name">Ganador</div>
+      <div id="ganador-meta" class="winner-meta"></div>
+    </div>
+    <div class="muted">Resto de la clasificación</div>
+    <ul id="tabla" class="runners-list"></ul>
+    <div style="margin-top:18px;">
+      <button class="red" onclick="reiniciar()">Reiniciar torneo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CLAVE = "JorgeVillagold";
+const RONDAS = [
+  {a:[0,1],b:[2,3],bye:4},
+  {a:[0,4],b:[1,2],bye:3},
+  {a:[0,3],b:[4,1],bye:2},
+  {a:[0,2],b:[3,4],bye:1},
+  {a:[1,4],b:[2,3],bye:0}
+];
+
+function statsVacios() {
+  return [0,1,2,3,4].map(() => ({ jj:0, jg:0, jp:0, pMas:0, pMenos:0 }));
+}
+
+let S = {
+  auth:false, started:false, finished:false, meta:200,
+  names:["","","","",""], r:0, mA:0, mB:0,
+  roundDone:[false,false,false,false,false],
+  stats:statsVacios(),
+  log:[]
+};
+
+const g = id => document.getElementById(id);
+
+function show(id){
+  ["v-login","v-setup","v-game","v-final"].forEach(x => g(x).classList.toggle("hide", x !== id));
+}
+
+function entrar(){
+  if (g("pass").value.trim() === CLAVE) {
+    S.auth = true;
+    g("err").textContent = "";
+    pintar();
+  } else {
+    g("err").textContent = "Contraseña incorrecta.";
+  }
+}
+
+function nombreJugador(i) {
+  return (S.names[i] && S.names[i].trim()) || ("Jugador " + (i + 1));
+}
+
+function calcularRanking() {
+  return [0,1,2,3,4].map(i => {
+    const st = S.stats[i];
+    const dif = st.pMas - st.pMenos;
+    const ave = st.jj > 0 ? Math.round((st.jg / st.jj) * 1000) : 0;
+    return { i, name:nombreJugador(i), jj:st.jj, jg:st.jg, jp:st.jp, pMas:st.pMas, pMenos:st.pMenos, dif, ave };
+  }).sort((a,b) => (b.ave - a.ave) || (b.jg - a.jg) || (b.dif - a.dif) || (b.pMas - a.pMas));
+}
+
+function renderSetupInputs() {
+  const wrap = g("jugadores");
+  wrap.innerHTML = "";
+  for (let i = 0; i < 5; i++) {
+    const div = document.createElement("div");
+    const lbl = document.createElement("label");
+    lbl.textContent = "Jugador " + (i + 1);
+    const inp = document.createElement("input");
+    inp.id = "p-" + i;
+    inp.value = S.names[i] || "";
+    inp.placeholder = "Jugador " + (i + 1);
+    inp.addEventListener("focus", () => {
+      if (/^Jugador \d+$/i.test(inp.value.trim())) inp.value = "";
+    });
+    inp.addEventListener("input", () => {
+      S.names[i] = inp.value;
+    });
+    div.appendChild(lbl);
+    div.appendChild(inp);
+    wrap.appendChild(div);
+  }
+}
+
+function pintar(){
+  if (!S.auth) return show("v-login");
+  if (!S.started) {
+    renderSetupInputs();
+    return show("v-setup");
+  }
+  if (S.finished) {
+    const ord = calcularRanking();
+    const campeon = ord[0];
+    g("ganador").textContent = campeon.name;
+    g("ganador-meta").textContent =
+      "AVE " + campeon.ave + " · DIF " + campeon.dif + " · P+ " + campeon.pMas + " · P- " + campeon.pMenos + " · " + campeon.jg + "/" + campeon.jj;
+    const puestos = ["2.º lugar", "3.º lugar", "4.º lugar", "5.º lugar"];
+    g("tabla").innerHTML = ord.slice(1).map((x, idx) =>
+      "<li><strong>" + puestos[idx] + " — " + x.name + "</strong>: AVE " + x.ave +
+      ", DIF " + x.dif + " (P+ " + x.pMas + " / P- " + x.pMenos + ", " + x.jg + "G-" + x.jp + "P en " + x.jj + " JJ)</li>"
+    ).join("");
+    return show("v-final");
+  }
+
+  const r = RONDAS[S.r];
+  const pA = nombreJugador(r.a[0]) + " & " + nombreJugador(r.a[1]);
+  const pB = nombreJugador(r.b[0]) + " & " + nombreJugador(r.b[1]);
+  g("ronda").textContent = "Ronda " + (S.r + 1) + " de 5";
+  g("bye").textContent = "Descansa: " + nombreJugador(r.bye);
+  g("mesa").textContent = "Meta: " + S.meta + " pts";
+  g("label-A").textContent = "Pareja A: " + pA;
+  g("label-B").textContent = "Pareja B: " + pB;
+  g("pts-A").textContent = S.mA + " pts";
+  g("pts-B").textContent = S.mB + " pts";
+
+  const fin = S.mA >= S.meta || S.mB >= S.meta;
+  g("btn-A").disabled = fin;
+  g("btn-B").disabled = fin;
+  g("btn-sig").classList.toggle("hide", !fin);
+  g("estado").textContent = fin ? (S.mA >= S.meta ? "Ganó " + pA : "Ganó " + pB) : "Anota manos hasta la meta.";
+
+  if (!S.log.length) {
+    g("historial").innerHTML = '<div class="muted">Sin manos anotadas todavía.</div>';
+  } else {
+    const rows = S.log.slice().reverse().map(x =>
+      "<tr><td>#" + x.mano + "</td><td>R" + (x.r + 1) + "</td><td>" + x.pareja +
+      "</td><td class=\"num\">+" + x.pts + "</td><td class=\"num\">" + x.mA + " — " + x.mB + "</td></tr>"
+    ).join("");
+    g("historial").innerHTML = "<table><thead><tr><th>Mano</th><th>Ronda</th><th>Anotó</th><th class=\"num\">Tantos</th><th class=\"num\">Acumulado (A—B)</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  const ord = calcularRanking();
+  const rRows = ord.map((x, idx) =>
+    "<tr><td>" + (idx + 1) + ". <strong>" + x.name + "</strong></td><td class=\"num\">" + x.jj +
+    "</td><td class=\"num\">" + x.jg + "</td><td class=\"num\">" + x.jp +
+    "</td><td class=\"num\">" + x.pMas + "</td><td class=\"num\">" + x.pMenos +
+    "</td><td class=\"num\">" + x.dif + "</td><td class=\"num\"><strong>" + x.ave + "</strong></td></tr>"
+  ).join("");
+  g("ranking").innerHTML = "<table><thead><tr><th>Jugador</th><th class=\"num\">JJ</th><th class=\"num\">JG</th><th class=\"num\">JP</th><th class=\"num\">P+</th><th class=\"num\">P-</th><th class=\"num\">DIF</th><th class=\"num\">AVE</th></tr></thead><tbody>" + rRows + "</tbody></table>";
+  show("v-game");
+}
+
+function comenzar(){
+  S.meta = parseInt(g("meta").value, 10) || 200;
+  for (let i = 0; i < 5; i++) {
+    const el = g("p-" + i);
+    if (el) S.names[i] = el.value.trim();
+  }
+  S.started = true; S.finished = false; S.r = 0; S.mA = 0; S.mB = 0;
+  S.roundDone = [false,false,false,false,false];
+  S.stats = statsVacios(); S.log = [];
+  pintar();
+}
+
+function cerrarRondaActual(rIdx) {
+  if (S.roundDone[rIdx]) return;
+  const r = RONDAS[rIdx];
+  const ganoA = S.mA >= S.meta;
+  r.a.forEach(i => { S.stats[i].jj++; if (ganoA) S.stats[i].jg++; else S.stats[i].jp++; });
+  r.b.forEach(i => { S.stats[i].jj++; if (!ganoA) S.stats[i].jg++; else S.stats[i].jp++; });
+  S.roundDone[rIdx] = true;
+}
+
+function revertirCierreRonda(rIdx) {
+  if (!S.roundDone[rIdx]) return;
+  const r = RONDAS[rIdx];
+  const ganoA = S.mA >= S.meta;
+  r.a.forEach(i => { S.stats[i].jj--; if (ganoA) S.stats[i].jg--; else S.stats[i].jp--; });
+  r.b.forEach(i => { S.stats[i].jj--; if (!ganoA) S.stats[i].jg--; else S.stats[i].jp--; });
+  S.roundDone[rIdx] = false;
+}
+
+function anotar(side){
+  if (S.mA >= S.meta || S.mB >= S.meta) return;
+  const inp = g(side === "A" ? "inp-A" : "inp-B");
+  const v = parseInt(inp.value, 10);
+  if (!v || v <= 0) return;
+  const r = RONDAS[S.r];
+
+  if (side === "A") {
+    S.mA += v;
+    r.a.forEach(i => S.stats[i].pMas += v);
+    r.b.forEach(i => S.stats[i].pMenos += v);
+  } else {
+    S.mB += v;
+    r.b.forEach(i => S.stats[i].pMas += v);
+    r.a.forEach(i => S.stats[i].pMenos += v);
+  }
+
+  const manoRonda = S.log.filter(x => x.r === S.r).length + 1;
+  S.log.push({ mano:manoRonda, r:S.r, side, pareja:side === "A" ? "Pareja A" : "Pareja B", pts:v, mA:S.mA, mB:S.mB });
+
+  if (S.mA >= S.meta || S.mB >= S.meta) cerrarRondaActual(S.r);
+
+  inp.value = "";
+  pintar();
+}
+
+function deshacer(){
+  if (!S.log.length) return;
+  const last = S.log.pop();
+  const r = RONDAS[last.r];
+
+  if (S.roundDone[last.r]) revertirCierreRonda(last.r);
+
+  if (last.side === "A") {
+    S.mA = Math.max(0, S.mA - last.pts);
+    r.a.forEach(i => S.stats[i].pMas = Math.max(0, S.stats[i].pMas - last.pts));
+    r.b.forEach(i => S.stats[i].pMenos = Math.max(0, S.stats[i].pMenos - last.pts));
+  } else {
+    S.mB = Math.max(0, S.mB - last.pts);
+    r.b.forEach(i => S.stats[i].pMas = Math.max(0, S.stats[i].pMas - last.pts));
+    r.a.forEach(i => S.stats[i].pMenos = Math.max(0, S.stats[i].pMenos - last.pts));
+  }
+
+  S.r = last.r;
+  S.finished = false;
+  pintar();
+}
+
+function siguiente(){
+  if (S.r < 4) { S.r++; S.mA = 0; S.mB = 0; } else S.finished = true;
+  pintar();
+}
+
+function reiniciar(){
+  S = {
+    auth:true, started:false, finished:false, meta:200,
+    names:["","","","",""], r:0, mA:0, mB:0,
+    roundDone:[false,false,false,false,false],
+    stats:statsVacios(), log:[]
+  };
+  pintar();
+}
+</script>
+</body>
+</html>
